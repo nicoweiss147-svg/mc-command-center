@@ -80,6 +80,26 @@
             text-transform: uppercase;
         }
 
+        .sync-pill {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid var(--border);
+            background: var(--panel-2);
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .sync-pill.live {
+            border-color: var(--ok);
+            color: #86efac;
+        }
+
+        .sync-pill.local {
+            border-color: var(--warn);
+            color: #fde047;
+        }
+
         .stats {
             display: flex;
             flex-wrap: wrap;
@@ -316,6 +336,7 @@
     <div class="brand">
         <span class="brand-tag">SEC-01</span>
         <span class="brand-title">MC Command Center</span>
+        <span id="sync-status" class="sync-pill local">Lokal</span>
     </div>
 
     <div class="stats">
@@ -455,7 +476,26 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+        getDatabase,
+        ref,
+        set,
+        onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBEIr8WjyhqO_7MPokvl_A2IacjSenqdw8",
+        authDomain: "mc-command-center-c4cb4.firebaseapp.com",
+        databaseURL: "https://mc-command-center-c4cb4-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "mc-command-center-c4cb4",
+        storageBucket: "mc-command-center-c4cb4.firebasestorage.app",
+        messagingSenderId: "174741885452",
+        appId: "1:174741885452:web:69a3c59678ee716ec79429",
+        measurementId: "G-6TM3DW3FKD"
+    };
+
     const CAPS = {
         bots: 1000,
         tanks: 120,
@@ -481,10 +521,10 @@
     const ARMY_SPAWN_Z = -956;
     const OVERWORLD_DIR = "minecraft_overworld";
     const ADMIN_PASSWORD = "admin123";
-    const STORAGE_KEY = "mc_command_center_state_v5";
+    const STORAGE_KEY = "mc_command_center_state_v6";
+    const DB_PATH = "campaignState";
 
     const defaultState = {
-        role: "commander",
         sightRange: 120,
         fallenBots: 0,
         fallenVehicles: { tanks: 0, bombers: 0, jets: 0, ships: 0 },
@@ -495,45 +535,99 @@
         ]
     };
 
-    let state = loadState();
-    if (state.role === "admin") {
-        state.role = "commander";
+    function normalizeCampaignData(raw) {
+        const base = structuredClone(defaultState);
+        if (!raw || typeof raw !== "object") return base;
+        return {
+            sightRange: Number(raw.sightRange) || base.sightRange,
+            fallenBots: Number(raw.fallenBots) || 0,
+            fallenVehicles: {
+                tanks: Number(raw.fallenVehicles?.tanks) || 0,
+                bombers: Number(raw.fallenVehicles?.bombers) || 0,
+                jets: Number(raw.fallenVehicles?.jets) || 0,
+                ships: Number(raw.fallenVehicles?.ships) || 0
+            },
+            armies: Array.isArray(raw.armies) ? raw.armies : [],
+            enemies: Array.isArray(raw.enemies) ? raw.enemies : base.enemies
+        };
     }
 
-    const armyMarkers = new Map();
-    const moveLines = new Map();
-    const enemyMarkers = new Map();
-
-    function loadState() {
+    function loadLocalState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return structuredClone(defaultState);
-            const parsed = JSON.parse(raw);
-            return {
-                ...structuredClone(defaultState),
-                ...parsed,
-                fallenVehicles: {
-                    ...structuredClone(defaultState.fallenVehicles),
-                    ...(parsed.fallenVehicles || {})
-                }
-            };
+            return normalizeCampaignData(JSON.parse(raw));
         } catch {
             return structuredClone(defaultState);
         }
     }
 
+    let role = "commander";
+    let state = loadLocalState();
+    let dbRef = null;
+    let isRemoteUpdate = false;
+
+    const hasFirebaseConfig =
+        firebaseConfig.apiKey &&
+        !firebaseConfig.apiKey.startsWith("HIER_") &&
+        firebaseConfig.databaseURL;
+
+    function setSyncBadge(mode, label) {
+        const el = document.getElementById("sync-status");
+        el.classList.remove("live", "local");
+        el.classList.add(mode);
+        el.textContent = label;
+    }
+
+    if (hasFirebaseConfig) {
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+            dbRef = ref(db, DB_PATH);
+            setSyncBadge("live", "Cloud-Sync");
+        } catch {
+            setSyncBadge("local", "Lokal (Fallback)");
+        }
+    } else {
+        setSyncBadge("local", "Lokal (Config fehlt)");
+    }
+
     function saveState() {
-        const toSave = { ...state, role: state.role === "admin" ? "commander" : state.role };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+            // Ignorieren, falls lokaler Speicher blockiert ist
+        }
+        if (dbRef && !isRemoteUpdate) {
+            set(dbRef, state).catch(() => {
+                setSyncBadge("local", "Sync-Fehler");
+            });
+        }
+    }
+
+    if (dbRef) {
+        onValue(dbRef, (snapshot) => {
+            const val = snapshot.val();
+            if (val) {
+                isRemoteUpdate = true;
+                state = normalizeCampaignData(val);
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch {}
+                render();
+                isRemoteUpdate = false;
+            } else {
+                set(dbRef, state).catch(() => {});
+            }
+        });
     }
 
     function requireAdmin() {
-        if (state.role === "admin") return true;
+        if (role === "admin") return true;
         const input = prompt("Admin-Rechte erforderlich – Admin-Passwort eingeben:");
         if (input === null) return false;
         if (input === ADMIN_PASSWORD) {
-            state.role = "admin";
-            saveState();
+            role = "admin";
             render();
             return true;
         }
@@ -710,7 +804,7 @@
     }
 
     function checkEnemySightings() {
-        let newlySpotted = [];
+        const newlySpotted = [];
         for (const enemy of state.enemies) {
             if (enemy.spotted || enemy.special) continue;
             const found = state.armies.some(
@@ -720,9 +814,6 @@
                 enemy.spotted = true;
                 newlySpotted.push(enemy);
             }
-        }
-        if (newlySpotted.length > 0) {
-            saveState();
         }
         return newlySpotted;
     }
@@ -788,21 +879,17 @@
         const tx = Number(targetX);
         const tz = Number(targetZ);
         const dist = distance2D(army.x, army.z, tx, tz);
-        // Vorläufiger Vorstoß (~40% des Weges) bis der Admin die Ankunft bestätigt
         const ratio = dist > 0 ? Math.min(0.4, 250 / Math.max(dist, 250)) : 0;
-        const advanceX = Math.round(army.x + (tx - army.x) * ratio);
-        const advanceZ = Math.round(army.z + (tz - army.z) * ratio);
-
-        army.x = advanceX;
-        army.z = advanceZ;
+        army.x = Math.round(army.x + (tx - army.x) * ratio);
+        army.z = Math.round(army.z + (tz - army.z) * ratio);
         army.pendingMove = { targetX: tx, targetZ: tz };
 
         saveState();
         render();
     }
 
-    function confirmArrival(id) {
-        if (state.role !== "admin") return;
+    window.confirmArrival = function(id) {
+        if (role !== "admin") return;
         const army = state.armies.find((a) => a.id === id);
         if (!army || army.status !== "active" || !army.pendingMove) return;
 
@@ -816,10 +903,10 @@
         if (spotted.length > 0) {
             alert("Feindkontakt gemeldet: " + spotted.map((e) => e.name).join(", "));
         }
-    }
+    };
 
-    function promptDamage(id) {
-        if (state.role !== "admin") return;
+    window.promptDamage = function(id) {
+        if (role !== "admin") return;
         const army = state.armies.find((a) => a.id === id);
         if (!army || army.status !== "active") return;
 
@@ -860,10 +947,10 @@
 
         saveState();
         render();
-    }
+    };
 
-    function destroyArmy(id) {
-        if (state.role !== "admin") return;
+    window.destroyArmy = function(id) {
+        if (role !== "admin") return;
         const army = state.armies.find((a) => a.id === id);
         if (!army || army.status === "destroyed") return;
 
@@ -884,10 +971,10 @@
 
         saveState();
         render();
-    }
+    };
 
     function createEnemy(name, size, x, z, special) {
-        if (state.role !== "admin") return;
+        if (role !== "admin") return;
         state.enemies.push({
             id: "e-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
             name: name.trim() || "Feindliche Einheit",
@@ -902,12 +989,12 @@
         render();
     }
 
-    function removeEnemy(id) {
-        if (state.role !== "admin") return;
+    window.removeEnemy = function(id) {
+        if (role !== "admin") return;
         state.enemies = state.enemies.filter((e) => e.id !== id);
         saveState();
         render();
-    }
+    };
 
     function formatForceSummary(a) {
         const parts = [];
@@ -936,6 +1023,10 @@
         document.getElementById("army-jets").max = avail.jets;
         document.getElementById("army-ships").max = avail.ships;
     }
+
+    const armyMarkers = new Map();
+    const moveLines = new Map();
+    const enemyMarkers = new Map();
 
     function renderMarkers() {
         for (const marker of armyMarkers.values()) map.removeLayer(marker);
@@ -989,7 +1080,7 @@
     }
 
     function renderLists() {
-        const isAdmin = state.role === "admin";
+        const isAdmin = role === "admin";
         document.getElementById("admin-panel").classList.toggle("hidden", !isAdmin);
 
         const select = document.getElementById("move-army-select");
@@ -1087,8 +1178,8 @@
 
     function render() {
         document.getElementById("cfg-sight").value = state.sightRange;
-        document.getElementById("btn-mode-commander").classList.toggle("primary", state.role === "commander");
-        document.getElementById("btn-mode-admin").classList.toggle("primary", state.role === "admin");
+        document.getElementById("btn-mode-commander").classList.toggle("primary", role === "commander");
+        document.getElementById("btn-mode-admin").classList.toggle("primary", role === "admin");
         syncDomainInputs();
         renderStats();
         renderMarkers();
@@ -1101,15 +1192,13 @@
     });
 
     document.getElementById("btn-mode-commander").addEventListener("click", () => {
-        state.role = "commander";
-        saveState();
+        role = "commander";
         render();
     });
 
     document.getElementById("btn-mode-admin").addEventListener("click", () => {
-        if (state.role === "admin") {
-            state.role = "commander";
-            saveState();
+        if (role === "admin") {
+            role = "commander";
             render();
             return;
         }
