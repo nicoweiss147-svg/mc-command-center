@@ -47,10 +47,10 @@
         header {
             background: linear-gradient(180deg, #18211b 0%, #111713 100%);
             border-bottom: 2px solid var(--accent-dark);
-            padding: 10px 16px;
+            padding: 8px 14px;
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
             align-items: center;
             justify-content: space-between;
         }
@@ -58,8 +58,8 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding-right: 12px;
+            gap: 8px;
+            padding-right: 10px;
             border-right: 1px solid var(--border);
         }
 
@@ -74,7 +74,7 @@
         }
 
         .brand-title {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             color: var(--accent);
             text-transform: uppercase;
@@ -83,21 +83,21 @@
         .stats {
             display: flex;
             flex-wrap: wrap;
-            gap: 14px;
-            font-size: 12px;
+            gap: 8px;
+            font-size: 11px;
             text-transform: uppercase;
         }
 
         .stat {
             background: var(--panel-2);
             border: 1px solid var(--border);
-            padding: 4px 8px;
+            padding: 4px 7px;
             border-radius: 3px;
         }
 
         .stat strong {
             color: var(--accent);
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .controls {
@@ -112,9 +112,14 @@
             color: var(--text);
             border: 1px solid var(--border);
             border-radius: 3px;
-            padding: 6px 10px;
+            padding: 6px 9px;
             font-size: 12px;
             font-family: inherit;
+        }
+
+        input:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
         }
 
         button {
@@ -142,7 +147,7 @@
 
         .main {
             display: grid;
-            grid-template-columns: 1fr 390px;
+            grid-template-columns: 1fr 410px;
             height: 100%;
             overflow: hidden;
         }
@@ -194,6 +199,29 @@
             min-width: 70px;
         }
 
+        .field-label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .crew-preview {
+            background: #121814;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 7px 9px;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: var(--text);
+        }
+
+        .crew-preview strong {
+            color: var(--accent);
+        }
+
         .list-item {
             border: 1px solid var(--border);
             background: #121814;
@@ -222,6 +250,33 @@
         .badge.dead { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
         .badge.warn { background: #422006; color: #fde047; border: 1px solid #eab308; }
         .badge.muted { background: #1c241e; color: #94a3b8; border: 1px solid #334155; }
+        .badge.domain { background: #1a261d; color: var(--accent); border: 1px solid var(--accent-dark); }
+
+        .tac-icon {
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .tac-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(14, 19, 16, 0.92);
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.75);
+        }
+
+        .tac-badge.moving {
+            border-style: dashed;
+            border-color: var(--warn);
+        }
+
+        .tac-badge.enemy {
+            border-color: #ef4444;
+        }
 
         .hidden {
             display: none !important;
@@ -264,10 +319,12 @@
     </div>
 
     <div class="stats">
-        <div class="stat">Reserve: <strong id="stat-available">1000</strong> / 1000</div>
-        <div class="stat">Aktive Kräfte: <strong id="stat-active">0</strong></div>
-        <div class="stat">Verluste: <strong id="stat-fallen">0</strong></div>
-        <div class="stat">Ausgehoben: <strong id="stat-deployed">0</strong></div>
+        <div class="stat">Bots frei: <strong id="stat-bots-avail">1000</strong> / 1000</div>
+        <div class="stat">Panzer: <strong id="stat-tanks-avail">120</strong> / 120</div>
+        <div class="stat">Bomber: <strong id="stat-bombers-avail">24</strong> / 24</div>
+        <div class="stat">Kampfjets: <strong id="stat-jets-avail">60</strong> / 60</div>
+        <div class="stat">Schlachtschiffe: <strong id="stat-ships-avail">12</strong> / 12</div>
+        <div class="stat">Verluste (Bots): <strong id="stat-fallen">0</strong></div>
     </div>
 
     <div class="controls">
@@ -284,8 +341,8 @@
         <div class="card">
             <h3>Aufklärung &amp; Sensorik</h3>
             <div class="row">
-                <label style="font-size:11px; color:var(--muted);">
-                    Aufklärungsradius (Blöcke):
+                <label class="field-label">
+                    Aufklärungsradius (Blöcke)
                     <input id="cfg-sight" type="number" min="10" max="2000" step="10" />
                 </label>
             </div>
@@ -294,13 +351,55 @@
         <div class="card">
             <h3>Einheit ausheben</h3>
             <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">
-                Sammelpunkt / Spawn: <strong>X: -57 | Z: -956</strong> (Overworld)
+                Spawn fest bei <strong>X: -57 | Z: -956</strong> · Kein Mischen von Boden, Luft und Wasser
             </div>
             <form id="form-create-army">
                 <div class="row">
-                    <input id="army-name" type="text" placeholder="Bezeichnung (z.B. 1. Nord-Legion)" required />
-                    <input id="army-size" type="number" min="1" max="1000" placeholder="Stärke (Bots)" required />
+                    <label class="field-label" style="flex:2;">
+                        Bezeichnung
+                        <input id="army-name" type="text" placeholder="z.B. 1. Panzer-Legion" required />
+                    </label>
+                    <label class="field-label" style="flex:1;">
+                        Truppengattung
+                        <select id="army-domain">
+                            <option value="ground">Boden</option>
+                            <option value="air">Luft</option>
+                            <option value="naval">Wasser</option>
+                        </select>
+                    </label>
                 </div>
+
+                <div class="row">
+                    <label class="field-label">
+                        Infanterie-Bots
+                        <input id="army-bots" type="number" min="0" max="1000" value="0" />
+                    </label>
+                    <label class="field-label">
+                        Panzer (je 4 Bots)
+                        <input id="army-tanks" type="number" min="0" max="120" value="0" />
+                    </label>
+                </div>
+
+                <div class="row">
+                    <label class="field-label">
+                        Bomber (je 5 Bots)
+                        <input id="army-bombers" type="number" min="0" max="24" value="0" />
+                    </label>
+                    <label class="field-label">
+                        Kampfjets (je 1 Bot)
+                        <input id="army-jets" type="number" min="0" max="60" value="0" />
+                    </label>
+                    <label class="field-label">
+                        Schlachtschiffe (je 25)
+                        <input id="army-ships" type="number" min="0" max="12" value="0" />
+                    </label>
+                </div>
+
+                <div class="crew-preview">
+                    Bot-Bedarf: <strong id="preview-total-bots">0</strong>
+                    (<span id="preview-inf-bots">0</span> Infanterie + <span id="preview-crew-bots">0</span> Besatzung)
+                </div>
+
                 <button type="submit" class="primary" style="width:100%;">Einheit aktivieren</button>
             </form>
         </div>
@@ -315,7 +414,7 @@
                     <input id="move-x" type="number" placeholder="Ziel X" required />
                     <input id="move-z" type="number" placeholder="Ziel Z" required />
                 </div>
-                <button type="submit" class="primary" style="width:100%;">Befehl erteilen</button>
+                <button type="submit" class="primary" style="width:100%;">Marsch starten (Admin-Freigabe bei Ankunft)</button>
             </form>
         </div>
 
@@ -357,18 +456,38 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    const MAX_BOTS = 1000;
+    const CAPS = {
+        bots: 1000,
+        tanks: 120,
+        bombers: 24,
+        jets: 60,
+        ships: 12
+    };
+
+    const CREW_COST = {
+        tanks: 4,
+        bombers: 5,
+        jets: 1,
+        ships: 25
+    };
+
+    const DOMAIN_LABELS = {
+        ground: "Boden",
+        air: "Luft",
+        naval: "Wasser"
+    };
+
     const ARMY_SPAWN_X = -57;
     const ARMY_SPAWN_Z = -956;
     const OVERWORLD_DIR = "minecraft_overworld";
     const ADMIN_PASSWORD = "admin123";
-    const STORAGE_KEY = "mc_command_center_state_v1";
+    const STORAGE_KEY = "mc_command_center_state_v5";
 
     const defaultState = {
         role: "commander",
         sightRange: 120,
-        totalDeployed: 0,
         fallenBots: 0,
+        fallenVehicles: { tanks: 0, bombers: 0, jets: 0, ships: 0 },
         armies: [],
         enemies: [
             { id: "e-1", name: "Plünderer-Lager", size: 60, x: 350, z: -200, spotted: false, special: false },
@@ -382,13 +501,22 @@
     }
 
     const armyMarkers = new Map();
+    const moveLines = new Map();
     const enemyMarkers = new Map();
 
     function loadState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return structuredClone(defaultState);
-            return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+            const parsed = JSON.parse(raw);
+            return {
+                ...structuredClone(defaultState),
+                ...parsed,
+                fallenVehicles: {
+                    ...structuredClone(defaultState.fallenVehicles),
+                    ...(parsed.fallenVehicles || {})
+                }
+            };
         } catch {
             return structuredClone(defaultState);
         }
@@ -397,6 +525,20 @@
     function saveState() {
         const toSave = { ...state, role: state.role === "admin" ? "commander" : state.role };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    }
+
+    function requireAdmin() {
+        if (state.role === "admin") return true;
+        const input = prompt("Admin-Rechte erforderlich – Admin-Passwort eingeben:");
+        if (input === null) return false;
+        if (input === ADMIN_PASSWORD) {
+            state.role = "admin";
+            saveState();
+            render();
+            return true;
+        }
+        alert("Zugriff verweigert: Falsches Passwort.");
+        return false;
     }
 
     const map = L.map("map", {
@@ -427,7 +569,6 @@
 
     map.setView(mcToLatLng(ARMY_SPAWN_X, ARMY_SPAWN_Z), -3);
 
-    // Klick auf die Karte: Koordinaten anzeigen & in Felder eintragen
     map.on("click", (e) => {
         const x = Math.round(e.latlng.lng);
         const z = Math.round(-e.latlng.lat);
@@ -452,8 +593,120 @@
         }
     });
 
+    function getUnitIconType(army) {
+        if ((army.jets || 0) > 0) return "jet";
+        if ((army.bombers || 0) > 0) return "bomber";
+        if ((army.ships || 0) > 0) return "ship";
+        if ((army.tanks || 0) > 0) return "tank";
+        return "infantry";
+    }
+
+    function getSvgIcon(type, color = "#a3e635") {
+        switch (type) {
+            case "jet":
+                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${color}"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>`;
+            case "bomber":
+                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${color}"><path d="M12 3L14 9L23 11L23 13.5L14 13L13 20L16 21.5L16 23L12 22L8 23L8 21.5L11 20L10 13L1 13.5L1 11L10 9L12 3Z"/></svg>`;
+            case "tank":
+                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${color}"><rect x="3" y="10" width="14" height="6" rx="1"/><rect x="6" y="7" width="8" height="3"/><rect x="14" y="8" width="8" height="2"/><rect x="2" y="17" width="16" height="3" rx="1"/></svg>`;
+            case "ship":
+                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${color}"><path d="M3 15L5 20H19L21 15H3ZM7 13V8H17V13H7ZM10 8V5H14V8H10Z"/></svg>`;
+            case "enemy":
+                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${color}"><path d="M12 2L22 12L12 22L2 12L12 2ZM11 7V13H13V7H11ZM11 15V17H13V15H11Z"/></svg>`;
+            default:
+                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${color}"><circle cx="12" cy="7" r="3"/><path d="M6 21V17C6 14.8 8.7 13 12 13C15.3 13 18 14.8 18 17V21H6Z"/></svg>`;
+        }
+    }
+
+    function createDivMarkerIcon(type, extraClass = "", color = "#a3e635") {
+        return L.divIcon({
+            className: "tac-icon",
+            html: `<div class="tac-badge ${extraClass}">${getSvgIcon(type, color)}</div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+        });
+    }
+
+    function calcCrew(tanks, bombers, jets, ships) {
+        return (
+            (tanks || 0) * CREW_COST.tanks +
+            (bombers || 0) * CREW_COST.bombers +
+            (jets || 0) * CREW_COST.jets +
+            (ships || 0) * CREW_COST.ships
+        );
+    }
+
+    function updateCrewPreview() {
+        const domain = document.getElementById("army-domain").value;
+        const bots = domain === "ground" ? Math.max(0, Number(document.getElementById("army-bots").value) || 0) : 0;
+        const tanks = domain === "ground" ? Math.max(0, Number(document.getElementById("army-tanks").value) || 0) : 0;
+        const bombers = domain === "air" ? Math.max(0, Number(document.getElementById("army-bombers").value) || 0) : 0;
+        const jets = domain === "air" ? Math.max(0, Number(document.getElementById("army-jets").value) || 0) : 0;
+        const ships = domain === "naval" ? Math.max(0, Number(document.getElementById("army-ships").value) || 0) : 0;
+
+        const crew = calcCrew(tanks, bombers, jets, ships);
+        document.getElementById("preview-inf-bots").textContent = bots;
+        document.getElementById("preview-crew-bots").textContent = crew;
+        document.getElementById("preview-total-bots").textContent = bots + crew;
+    }
+
+    function syncDomainInputs() {
+        const domain = document.getElementById("army-domain").value;
+        const botsEl = document.getElementById("army-bots");
+        const tanksEl = document.getElementById("army-tanks");
+        const bombersEl = document.getElementById("army-bombers");
+        const jetsEl = document.getElementById("army-jets");
+        const shipsEl = document.getElementById("army-ships");
+
+        const isGround = domain === "ground";
+        const isAir = domain === "air";
+        const isNaval = domain === "naval";
+
+        botsEl.disabled = !isGround;
+        tanksEl.disabled = !isGround;
+        bombersEl.disabled = !isAir;
+        jetsEl.disabled = !isAir;
+        shipsEl.disabled = !isNaval;
+
+        if (!isGround) { botsEl.value = 0; tanksEl.value = 0; }
+        if (!isAir) { bombersEl.value = 0; jetsEl.value = 0; }
+        if (!isNaval) { shipsEl.value = 0; }
+
+        updateCrewPreview();
+    }
+
     function distance2D(x1, z1, x2, z2) {
         return Math.hypot(x2 - x1, z2 - z1);
+    }
+
+    function getUsedTotals() {
+        const used = { bots: 0, tanks: 0, bombers: 0, jets: 0, ships: 0 };
+        for (const a of state.armies) {
+            if (a.status === "active") {
+                used.bots += (a.bots || 0) + calcCrew(a.tanks, a.bombers, a.jets, a.ships);
+                used.tanks += a.tanks || 0;
+                used.bombers += a.bombers || 0;
+                used.jets += a.jets || 0;
+                used.ships += a.ships || 0;
+            }
+        }
+        used.bots += state.fallenBots || 0;
+        used.tanks += state.fallenVehicles.tanks || 0;
+        used.bombers += state.fallenVehicles.bombers || 0;
+        used.jets += state.fallenVehicles.jets || 0;
+        used.ships += state.fallenVehicles.ships || 0;
+        return used;
+    }
+
+    function getAvailable() {
+        const used = getUsedTotals();
+        return {
+            bots: Math.max(0, CAPS.bots - used.bots),
+            tanks: Math.max(0, CAPS.tanks - used.tanks),
+            bombers: Math.max(0, CAPS.bombers - used.bombers),
+            jets: Math.max(0, CAPS.jets - used.jets),
+            ships: Math.max(0, CAPS.ships - used.ships)
+        };
     }
 
     function checkEnemySightings() {
@@ -461,7 +714,7 @@
         for (const enemy of state.enemies) {
             if (enemy.spotted || enemy.special) continue;
             const found = state.armies.some(
-                (a) => a.status === "active" && distance2D(a.x, a.z, enemy.x, enemy.z) <= state.sightRange
+                (a) => a.status === "active" && !a.pendingMove && distance2D(a.x, a.z, enemy.x, enemy.z) <= state.sightRange
             );
             if (found) {
                 enemy.spotted = true;
@@ -474,39 +727,89 @@
         return newlySpotted;
     }
 
-    function createArmy(name, size) {
-        const nSize = Number(size);
-        const remaining = MAX_BOTS - state.totalDeployed;
+    function createArmy(name, domain, bots, tanks, bombers, jets, ships) {
+        const nBots = domain === "ground" ? Math.max(0, Number(bots) || 0) : 0;
+        const nTanks = domain === "ground" ? Math.max(0, Number(tanks) || 0) : 0;
+        const nBombers = domain === "air" ? Math.max(0, Number(bombers) || 0) : 0;
+        const nJets = domain === "air" ? Math.max(0, Number(jets) || 0) : 0;
+        const nShips = domain === "naval" ? Math.max(0, Number(ships) || 0) : 0;
 
-        if (!Number.isFinite(nSize) || nSize <= 0) {
-            alert("Bitte eine gültige Bot-Anzahl (> 0) eingeben.");
+        const hasGround = nBots + nTanks > 0;
+        const hasAir = nBombers + nJets > 0;
+        const hasNaval = nShips > 0;
+
+        if ([hasGround, hasAir, hasNaval].filter(Boolean).length > 1) {
+            alert("Boden-, Luft- und Wassertruppen dürfen nicht gemischt werden.");
             return;
         }
-        if (nSize > remaining) {
-            alert(`Nicht genug Bots! Verfügbar: ${remaining} von ${MAX_BOTS}.`);
+
+        const totalUnits = nBots + nTanks + nBombers + nJets + nShips;
+        if (totalUnits <= 0) {
+            alert(`Bitte für den Bereich ${DOMAIN_LABELS[domain]} mindestens 1 Einheit angeben.`);
             return;
+        }
+
+        const crewNeeded = calcCrew(nTanks, nBombers, nJets, nShips);
+        const totalBotsNeeded = nBots + crewNeeded;
+
+        const avail = getAvailable();
+        if (nTanks > avail.tanks) return alert(`Nicht genug Panzer verfügbar (frei: ${avail.tanks}).`);
+        if (nBombers > avail.bombers) return alert(`Nicht genug Bomber verfügbar (frei: ${avail.bombers}).`);
+        if (nJets > avail.jets) return alert(`Nicht genug Kampfjets verfügbar (frei: ${avail.jets}).`);
+        if (nShips > avail.ships) return alert(`Nicht genug Schlachtschiffe verfügbar (frei: ${avail.ships}).`);
+        if (totalBotsNeeded > avail.bots) {
+            return alert(`Nicht genug Bots für Infanterie + Besatzung! Benötigt: ${totalBotsNeeded} (${nBots} Infanterie + ${crewNeeded} Besatzung), frei: ${avail.bots}.`);
         }
 
         state.armies.push({
             id: "a-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-            name: name.trim() || `Legion #${state.armies.length + 1}`,
-            size: nSize,
+            name: name.trim() || `${DOMAIN_LABELS[domain]}-Einheit #${state.armies.length + 1}`,
+            domain,
+            bots: nBots,
+            tanks: nTanks,
+            bombers: nBombers,
+            jets: nJets,
+            ships: nShips,
             status: "active",
             x: ARMY_SPAWN_X,
-            z: ARMY_SPAWN_Z
+            z: ARMY_SPAWN_Z,
+            pendingMove: null
         });
 
-        state.totalDeployed += nSize;
         checkEnemySightings();
         saveState();
         render();
     }
 
-    function moveArmy(id, x, z) {
+    function moveArmy(id, targetX, targetZ) {
         const army = state.armies.find((a) => a.id === id);
         if (!army || army.status !== "active") return;
-        army.x = Number(x);
-        army.z = Number(z);
+
+        const tx = Number(targetX);
+        const tz = Number(targetZ);
+        const dist = distance2D(army.x, army.z, tx, tz);
+        // Vorläufiger Vorstoß (~40% des Weges) bis der Admin die Ankunft bestätigt
+        const ratio = dist > 0 ? Math.min(0.4, 250 / Math.max(dist, 250)) : 0;
+        const advanceX = Math.round(army.x + (tx - army.x) * ratio);
+        const advanceZ = Math.round(army.z + (tz - army.z) * ratio);
+
+        army.x = advanceX;
+        army.z = advanceZ;
+        army.pendingMove = { targetX: tx, targetZ: tz };
+
+        saveState();
+        render();
+    }
+
+    function confirmArrival(id) {
+        if (state.role !== "admin") return;
+        const army = state.armies.find((a) => a.id === id);
+        if (!army || army.status !== "active" || !army.pendingMove) return;
+
+        army.x = army.pendingMove.targetX;
+        army.z = army.pendingMove.targetZ;
+        army.pendingMove = null;
+
         const spotted = checkEnemySightings();
         saveState();
         render();
@@ -515,17 +818,46 @@
         }
     }
 
-    function damageArmy(id, losses) {
+    function promptDamage(id) {
         if (state.role !== "admin") return;
         const army = state.armies.find((a) => a.id === id);
         if (!army || army.status !== "active") return;
-        const lossCount = Math.max(0, Math.min(army.size, Number(losses) || 0));
-        army.size -= lossCount;
-        state.fallenBots += lossCount;
-        if (army.size <= 0) {
-            army.size = 0;
+
+        const bLoss = army.bots > 0
+            ? Math.max(0, Math.min(army.bots, Number(prompt(`Gefallene Infanterie-Bots (aktiv: ${army.bots}):`, "0")) || 0))
+            : 0;
+        const tLoss = army.tanks > 0
+            ? Math.max(0, Math.min(army.tanks, Number(prompt(`Verlorene Panzer (aktiv: ${army.tanks}, je ${CREW_COST.tanks} Bots):`, "0")) || 0))
+            : 0;
+        const boLoss = army.bombers > 0
+            ? Math.max(0, Math.min(army.bombers, Number(prompt(`Verlorene Bomber (aktiv: ${army.bombers}, je ${CREW_COST.bombers} Bots):`, "0")) || 0))
+            : 0;
+        const jLoss = army.jets > 0
+            ? Math.max(0, Math.min(army.jets, Number(prompt(`Verlorene Kampfjets (aktiv: ${army.jets}, je ${CREW_COST.jets} Bot):`, "0")) || 0))
+            : 0;
+        const sLoss = army.ships > 0
+            ? Math.max(0, Math.min(army.ships, Number(prompt(`Verlorene Schlachtschiffe (aktiv: ${army.ships}, je ${CREW_COST.ships} Bots):`, "0")) || 0))
+            : 0;
+
+        const crewLoss = calcCrew(tLoss, boLoss, jLoss, sLoss);
+
+        army.bots -= bLoss;
+        army.tanks -= tLoss;
+        army.bombers -= boLoss;
+        army.jets -= jLoss;
+        army.ships -= sLoss;
+
+        state.fallenBots += bLoss + crewLoss;
+        state.fallenVehicles.tanks += tLoss;
+        state.fallenVehicles.bombers += boLoss;
+        state.fallenVehicles.jets += jLoss;
+        state.fallenVehicles.ships += sLoss;
+
+        if (army.bots + army.tanks + army.bombers + army.jets + army.ships <= 0) {
             army.status = "destroyed";
+            army.pendingMove = null;
         }
+
         saveState();
         render();
     }
@@ -534,9 +866,22 @@
         if (state.role !== "admin") return;
         const army = state.armies.find((a) => a.id === id);
         if (!army || army.status === "destroyed") return;
-        state.fallenBots += army.size;
-        army.size = 0;
+
+        const crewLoss = calcCrew(army.tanks, army.bombers, army.jets, army.ships);
+        state.fallenBots += army.bots + crewLoss;
+        state.fallenVehicles.tanks += army.tanks;
+        state.fallenVehicles.bombers += army.bombers;
+        state.fallenVehicles.jets += army.jets;
+        state.fallenVehicles.ships += army.ships;
+
+        army.bots = 0;
+        army.tanks = 0;
+        army.bombers = 0;
+        army.jets = 0;
+        army.ships = 0;
+        army.pendingMove = null;
         army.status = "destroyed";
+
         saveState();
         render();
     }
@@ -564,45 +909,75 @@
         render();
     }
 
-    function renderStats() {
-        const activeBots = state.armies
-            .filter((a) => a.status === "active")
-            .reduce((sum, a) => sum + a.size, 0);
-        const available = MAX_BOTS - state.totalDeployed;
+    function formatForceSummary(a) {
+        const parts = [];
+        if (a.bots > 0) parts.push(`${a.bots} Inf.-Bots`);
+        if (a.tanks > 0) parts.push(`${a.tanks} Panzer`);
+        if (a.bombers > 0) parts.push(`${a.bombers} Bomber`);
+        if (a.jets > 0) parts.push(`${a.jets} Jets`);
+        if (a.ships > 0) parts.push(`${a.ships} Schiffe`);
+        const crew = calcCrew(a.tanks, a.bombers, a.jets, a.ships);
+        if (crew > 0) parts.push(`${crew} Besatzung`);
+        return parts.length ? parts.join(" · ") : "Keine Kräfte";
+    }
 
-        document.getElementById("stat-available").textContent = available;
-        document.getElementById("stat-active").textContent = activeBots;
+    function renderStats() {
+        const avail = getAvailable();
+        document.getElementById("stat-bots-avail").textContent = avail.bots;
+        document.getElementById("stat-tanks-avail").textContent = avail.tanks;
+        document.getElementById("stat-bombers-avail").textContent = avail.bombers;
+        document.getElementById("stat-jets-avail").textContent = avail.jets;
+        document.getElementById("stat-ships-avail").textContent = avail.ships;
         document.getElementById("stat-fallen").textContent = state.fallenBots;
-        document.getElementById("stat-deployed").textContent = state.totalDeployed;
+
+        document.getElementById("army-bots").max = avail.bots;
+        document.getElementById("army-tanks").max = avail.tanks;
+        document.getElementById("army-bombers").max = avail.bombers;
+        document.getElementById("army-jets").max = avail.jets;
+        document.getElementById("army-ships").max = avail.ships;
     }
 
     function renderMarkers() {
         for (const marker of armyMarkers.values()) map.removeLayer(marker);
         armyMarkers.clear();
 
+        for (const line of moveLines.values()) map.removeLayer(line);
+        moveLines.clear();
+
         for (const marker of enemyMarkers.values()) map.removeLayer(marker);
         enemyMarkers.clear();
 
         for (const army of state.armies) {
             if (army.status !== "active") continue;
-            const m = L.circleMarker(mcToLatLng(army.x, army.z), {
-                radius: 9,
-                color: "#a3e635",
-                fillColor: "#4d7c0f",
-                fillOpacity: 0.92
+            const domainLabel = DOMAIN_LABELS[army.domain] || "Boden";
+            const iconType = getUnitIconType(army);
+            const isMoving = Boolean(army.pendingMove);
+            const statusText = isMoving
+                ? `Unterwegs nach X: ${army.pendingMove.targetX}, Z: ${army.pendingMove.targetZ} (Admin-Bestätigung offen)`
+                : "In Position";
+
+            const m = L.marker(mcToLatLng(army.x, army.z), {
+                icon: createDivMarkerIcon(iconType, isMoving ? "moving" : "", isMoving ? "#eab308" : "#a3e635")
             })
                 .addTo(map)
-                .bindPopup(`<strong>${army.name}</strong><br>Stärke: ${army.size} Bots<br>X: ${army.x}, Z: ${army.z}`);
+                .bindPopup(
+                    `<strong>${army.name}</strong> [${domainLabel}]<br>${formatForceSummary(army)}<br>Aktuell: X: ${army.x}, Z: ${army.z}<br><em>${statusText}</em>`
+                );
             armyMarkers.set(army.id, m);
+
+            if (isMoving) {
+                const line = L.polyline(
+                    [mcToLatLng(army.x, army.z), mcToLatLng(army.pendingMove.targetX, army.pendingMove.targetZ)],
+                    { color: "#eab308", dashArray: "6 6", weight: 2 }
+                ).addTo(map);
+                moveLines.set(army.id, line);
+            }
         }
 
         for (const enemy of state.enemies) {
             if (!enemy.spotted && !enemy.special) continue;
-            const m = L.circleMarker(mcToLatLng(enemy.x, enemy.z), {
-                radius: 9,
-                color: "#f87171",
-                fillColor: "#dc2626",
-                fillOpacity: 0.92
+            const m = L.marker(mcToLatLng(enemy.x, enemy.z), {
+                icon: createDivMarkerIcon("enemy", "enemy", "#ef4444")
             })
                 .addTo(map)
                 .bindPopup(
@@ -620,7 +995,7 @@
         const select = document.getElementById("move-army-select");
         const activeArmies = state.armies.filter((a) => a.status === "active");
         select.innerHTML = activeArmies.length
-            ? activeArmies.map((a) => `<option value="${a.id}">${a.name} (${a.size})</option>`).join("")
+            ? activeArmies.map((a) => `<option value="${a.id}">${a.name} [${DOMAIN_LABELS[a.domain] || "Boden"}] (${formatForceSummary(a)})</option>`).join("")
             : `<option value="">Keine aktive Einheit</option>`;
 
         const armyList = document.getElementById("army-list");
@@ -628,19 +1003,36 @@
             ? state.armies
                 .map((a) => {
                     const dead = a.status === "destroyed";
+                    const domainLabel = DOMAIN_LABELS[a.domain] || "Boden";
+                    const isMoving = !dead && Boolean(a.pendingMove);
+                    const statusBadge = dead
+                        ? `<span class="badge dead">Ausgefallen</span>`
+                        : isMoving
+                            ? `<span class="badge warn">Marschiert</span>`
+                            : `<span class="badge ok">Aktiv</span>`;
+
+                    const moveInfo = isMoving
+                        ? `<div style="color:var(--warn); margin-top:3px;">Ziel: X ${a.pendingMove.targetX} / Z ${a.pendingMove.targetZ} (wartet auf Admin)</div>`
+                        : "";
+
                     const adminBtns =
                         isAdmin && !dead
                             ? `<div class="row" style="margin-top:6px; margin-bottom:0;">
+                       ${isMoving ? `<button class="primary" onclick="confirmArrival('${a.id}')">Ankunft OK</button>` : ""}
                        <button onclick="promptDamage('${a.id}')">Verluste</button>
                        <button class="danger" onclick="destroyArmy('${a.id}')">Vernichtet</button>
                      </div>`
                             : "";
+
                     return `<div class="list-item ${dead ? "dead" : ""}">
                 <div>
                   <strong>${a.name}</strong>
-                  <span class="badge ${dead ? "dead" : "ok"}">${dead ? "Ausgefallen" : a.size + " Bots"}</span>
+                  <span class="badge domain">${domainLabel}</span>
+                  ${statusBadge}
                 </div>
-                <div style="color:var(--muted); margin-top:4px;">GRID: X ${a.x} / Z ${a.z}</div>
+                <div style="margin-top:4px;">${formatForceSummary(a)}</div>
+                <div style="color:var(--muted); margin-top:3px;">GRID: X ${a.x} / Z ${a.z}</div>
+                ${moveInfo}
                 ${adminBtns}
               </div>`;
                 })
@@ -693,20 +1085,20 @@
             : `<div style="color:var(--muted); font-size:12px;">Keine Feindziele erfasst.</div>`;
     }
 
-    function promptDamage(id) {
-        if (state.role !== "admin") return;
-        const val = prompt("Wie viele Bots dieser Einheit sind ausgefallen?");
-        if (val !== null) damageArmy(id, Number(val));
-    }
-
     function render() {
         document.getElementById("cfg-sight").value = state.sightRange;
         document.getElementById("btn-mode-commander").classList.toggle("primary", state.role === "commander");
         document.getElementById("btn-mode-admin").classList.toggle("primary", state.role === "admin");
+        syncDomainInputs();
         renderStats();
         renderMarkers();
         renderLists();
     }
+
+    document.getElementById("army-domain").addEventListener("change", syncDomainInputs);
+    ["army-bots", "army-tanks", "army-bombers", "army-jets", "army-ships"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateCrewPreview);
+    });
 
     document.getElementById("btn-mode-commander").addEventListener("click", () => {
         state.role = "commander";
@@ -721,15 +1113,7 @@
             render();
             return;
         }
-        const input = prompt("Admin-Passwort eingeben:");
-        if (input === null) return;
-        if (input === ADMIN_PASSWORD) {
-            state.role = "admin";
-            saveState();
-            render();
-        } else {
-            alert("Zugriff verweigert: Falsches Passwort.");
-        }
+        requireAdmin();
     });
 
     document.getElementById("cfg-sight").addEventListener("change", (e) => {
@@ -743,9 +1127,20 @@
         e.preventDefault();
         createArmy(
             document.getElementById("army-name").value,
-            document.getElementById("army-size").value
+            document.getElementById("army-domain").value,
+            document.getElementById("army-bots").value,
+            document.getElementById("army-tanks").value,
+            document.getElementById("army-bombers").value,
+            document.getElementById("army-jets").value,
+            document.getElementById("army-ships").value
         );
         e.target.reset();
+        document.getElementById("army-bots").value = 0;
+        document.getElementById("army-tanks").value = 0;
+        document.getElementById("army-bombers").value = 0;
+        document.getElementById("army-jets").value = 0;
+        document.getElementById("army-ships").value = 0;
+        syncDomainInputs();
     });
 
     document.getElementById("form-move-army").addEventListener("submit", (e) => {
@@ -769,6 +1164,7 @@
     });
 
     document.getElementById("btn-reset").addEventListener("click", () => {
+        if (!requireAdmin()) return;
         if (!confirm("Operation wirklich komplett zurücksetzen?")) return;
         state = structuredClone(defaultState);
         saveState();
